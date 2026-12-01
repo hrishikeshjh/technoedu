@@ -59,7 +59,7 @@ export const OpenSourcesStrip: React.FC = () => {
             const Icon = source.icon;
             return (
               <ScrollReveal key={source.name} animation="fade-up" delay={idx * 50}>
-                <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-[#111318] border border-slate-200/80 dark:border-[#252932]">
+                <div className="card-interactive flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-[#111318] border border-slate-200/80 dark:border-[#252932]">
                   <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-brand-red/10 text-brand-red flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>

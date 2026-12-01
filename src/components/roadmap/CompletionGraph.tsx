@@ -202,10 +202,10 @@ export const CompletionGraph: React.FC<CompletionGraphProps> = ({
                   {/* Bar */}
                   <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-[#252932] overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ease-out ${
+                      className={`h-full w-full rounded-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         isDone ? 'bg-emerald-500' : 'bg-brand-red'
                       }`}
-                      style={{ width: `${m.percent}%` }}
+                      style={{ transform: `scaleX(${m.percent / 100})` }}
                     />
                   </div>
 

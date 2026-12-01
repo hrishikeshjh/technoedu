@@ -628,7 +628,7 @@ export const LecturesRoadmapPage: React.FC = () => {
               </div>
 
               {/* Tab Content */}
-              <div className="p-5 sm:p-7">
+              <div key={`${activeLevel.id}-${activeTab}`} className="p-5 sm:p-7 animate-fade-in-smooth">
                 {activeTab === 'summary' && (
                   <div className="space-y-4">
                     <div>

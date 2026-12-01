@@ -51,8 +51,8 @@ export const ComputerScienceSection: React.FC<ComputerScienceSectionProps> = ({
               </span>
               <div className="w-24 h-2 bg-slate-200 dark:bg-[#252932] rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-emerald-500 transition-all duration-300"
-                  style={{ width: `${(completedCsUnits.length / 10) * 100}%` }}
+                  className="h-full w-full bg-emerald-500 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ transform: `scaleX(${completedCsUnits.length / 10})` }}
                 />
               </div>
             </div>

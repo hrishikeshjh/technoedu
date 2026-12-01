@@ -11,6 +11,14 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "start": "node server/prodServer.mjs",
+    "test": "vitest run",
+    "test:rag": "node --test tests/rag/*.test.mjs",
+    "rag:ingest": "node server/scripts/rag/full-ingest.mjs",
+    "rag:ingest:pdfs": "node server/scripts/rag/ingest-pdfs.mjs",
+    "rag:ingest:materials": "node server/scripts/rag/ingest-study-materials.mjs",
+    "rag:ingest:exams": "node server/scripts/rag/ingest-exams.mjs",
+    "rag:ingest:roadmaps": "node server/scripts/rag/ingest-roadmaps.mjs",
+    "rag:ingest:directory": "node server/scripts/rag/ingest-pdf-directory.mjs",
     "harvest:generate": "node scripts/harvester.mjs --generate",
     "harvest:verify": "node scripts/harvester.mjs --verify",
     "harvest:download": "node scripts/harvester.mjs --download",
@@ -19,20 +27,30 @@
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
+    "faiss-node": "^0.5.1",
+    "framer-motion": "^14.14.0",
     "lucide-react": "^1.16.0",
+    "ollama": "^0.6.4",
+    "pdf-parse": "^2.4.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "jsdom": "^31.0.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "typescript": "^5.7.2",
-    "vite": "^6.0.3"
+    "vite": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

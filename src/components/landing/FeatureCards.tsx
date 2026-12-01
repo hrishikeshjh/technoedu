@@ -18,12 +18,9 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => (
   <ScrollReveal animation="fade-up" delay={delay} className="h-full">
     <div
-      className="group h-full p-6 sm:p-8 rounded-[18px] bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-[#252932] space-y-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-red/30 hover:shadow-soft-lg"
-      style={{
-        boxShadow: '0 2px 16px -2px rgba(0, 0, 0, 0.04)',
-      }}
+      className="card-interactive group h-full p-6 sm:p-8 rounded-[18px] bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-[#252932] space-y-3.5 shadow-card"
     >
-      <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-brand-red/10 text-brand-red flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+      <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-brand-red/10 text-brand-red flex items-center justify-center group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         {icon}
       </div>
       <h3 className="text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">

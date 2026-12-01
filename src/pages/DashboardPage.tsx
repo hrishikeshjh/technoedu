@@ -5,6 +5,7 @@ import { fetchDashboard, DashboardData, togglePlannerTaskApi, recordProgressApi 
 import { COURSE_CONFIGS } from '../lib/personalization/courseConfig';
 import { CourseSwitcher } from '../components/common/CourseSwitcher';
 import { Breadcrumb } from '../components/common/Breadcrumb';
+import { DashboardSkeleton } from '../components/common/PageSkeletons';
 import {
   BookOpen,
   CheckCircle2,
@@ -26,7 +27,10 @@ import {
   Loader2,
   AlertCircle,
   Check,
+  Sparkles,
+  History,
 } from 'lucide-react';
+import { useRagStore } from '../store/ragStore';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -36,6 +40,7 @@ export const DashboardPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [isAddingTask, setIsAddingTask] = useState(false);
+  const { testHistory, loadHistory } = useRagStore();
 
   const loadDashboard = async () => {
     setIsLoading(true);
@@ -61,6 +66,7 @@ export const DashboardPage: React.FC = () => {
       return;
     }
     loadDashboard();
+    loadHistory(activeCourseId || undefined);
   }, [activeCourseId, isAuthenticated, token, authLoading]);
 
   const handleToggleTask = async (taskId: string, currentStatus: number) => {
@@ -125,16 +131,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#08090B] flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 text-brand-red animate-spin mx-auto mb-3" />
-          <p className="text-xs font-bold text-slate-500 dark:text-[#A7AFBD]">
-            Assembling your personalized learning space...
-          </p>
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error || !data) {
@@ -297,8 +294,8 @@ export const DashboardPage: React.FC = () => {
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-[#252932] h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-brand-red h-full rounded-full transition-all"
-                        style={{ width: `${Math.max(data.continueLearning.progress || 10, 5)}%` }}
+                        className="bg-brand-red h-full w-full rounded-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                        style={{ transform: `scaleX(${Math.max(data.continueLearning.progress || 10, 5) / 100})` }}
                       />
                     </div>
                   </div>
@@ -499,6 +496,75 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* =====================================================================
+            3B. AI MOCK TEST GENERATOR CARD (RAG Integration)
+           ===================================================================== */}
+        {(() => {
+          const completedAiTests = testHistory.filter((t) => t.latestAccuracy !== null);
+          const aiAvgScore =
+            completedAiTests.length > 0
+              ? `${(
+                  completedAiTests.reduce((sum, t) => sum + (t.latestAccuracy || 0), 0) /
+                  completedAiTests.length
+                ).toFixed(1)}%`
+              : data.progressOverview.averageAccuracy || '—';
+          const totalTestsTaken = Math.max(
+            data.progressOverview.mockTestsAttempted,
+            completedAiTests.length
+          );
+          const weakSubjectHint =
+            data.subjects[0]?.name || `${data.activeCourse.name} Core Concepts`;
+
+          return (
+            <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-brand-red dark:text-red-400 text-[11px] font-bold">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>RAG-Powered AI Practice</span>
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
+                    Generate Mock Test
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-[#A7AFBD] max-w-xl mt-0.5">
+                    Create custom {data.activeCourse.name} mock tests grounded directly in your indexed textbooks and syllabus units.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#15171C] border border-slate-200 dark:border-[#252932] font-semibold text-slate-700 dark:text-slate-200">
+                    Tests Taken: <strong>{totalTestsTaken}</strong>
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#15171C] border border-slate-200 dark:border-[#252932] font-semibold text-slate-700 dark:text-slate-200">
+                    Avg Score: <strong className="text-emerald-600 dark:text-emerald-400">{aiAvgScore}</strong>
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#15171C] border border-slate-200 dark:border-[#252932] font-semibold text-slate-700 dark:text-slate-200">
+                    Focus Area: <strong className="text-brand-red">{weakSubjectHint}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                <Link
+                  to="/mock-test-history"
+                  className="no-min-touch inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#252932] bg-slate-50 dark:bg-[#15171C] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-brand-red/40"
+                >
+                  <History className="w-4 h-4" />
+                  <span>Test History</span>
+                </Link>
+
+                <Link
+                  to={`/mock-test-generator?courseId=${encodeURIComponent(data.activeCourse.id)}`}
+                  className="no-min-touch inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-xs font-bold shadow-red-glow transition-all"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Generate Mock Test</span>
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* =====================================================================
             4. RECOMMENDED FOR YOU (Strictly Isolated to Active Course)

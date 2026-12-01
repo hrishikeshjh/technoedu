@@ -149,7 +149,7 @@ export const ExamExplorerPage: React.FC = () => {
         </div>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6" aria-live="polite">
           <p className="text-sm text-slate-500 dark:text-[#A7AFBD]">
             Showing <span className="text-slate-900 dark:text-[#F8FAFC] font-semibold"><AnimatedCounter end={filteredExams.length} duration={500} /></span> examinations
           </p>
@@ -176,7 +176,7 @@ export const ExamExplorerPage: React.FC = () => {
               duration={550}
               className="h-full flex flex-col"
             >
-              <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-2xl p-6 hover:border-brand-red/40 dark:hover:border-brand-red/60 hover:shadow-md transition-all flex flex-col justify-between group h-full">
+              <div className="card-interactive bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-2xl p-6 flex flex-col justify-between group h-full">
               <div>
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3 mb-3">

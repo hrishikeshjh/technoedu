@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { COURSE_CONFIGS, CourseConfig } from '../lib/personalization/courseConfig';
 import { Breadcrumb } from '../components/common/Breadcrumb';
 import { CourseSwitcher } from '../components/common/CourseSwitcher';
+import { CourseHubSkeleton } from '../components/common/PageSkeletons';
+import { ModalContainer, SlidingTabs } from '../components/common/InteractiveUI';
 import {
   BookOpen,
   ArrowLeft,
@@ -302,11 +304,7 @@ export const CourseHubPage: React.FC = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#08090B] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-brand-red animate-spin" />
-      </div>
-    );
+    return <CourseHubSkeleton />;
   }
 
   const mockDataset = SAMPLE_MOCKS_DATA[activeSlug] || SAMPLE_MOCKS_DATA['ugc-net'];
@@ -388,58 +386,45 @@ export const CourseHubPage: React.FC = () => {
                 <Target className="w-4 h-4 text-brand-red" />
                 <span>Simulate CBT Mock Test</span>
               </button>
+
+              <Link
+                to={`/mock-test-generator?courseId=${encodeURIComponent(activeSlug)}${subjectSlug ? `&subjectId=${encodeURIComponent(subjectSlug)}` : ''}`}
+                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-4 h-4 text-brand-red" />
+                <span>Practice with AI</span>
+              </Link>
             </div>
           </div>
 
           {/* Navigation Sub-Tabs */}
-          <div className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-slate-100 dark:border-[#252932]">
-            <Link
-              to={`/courses/${activeSlug}`}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                !isSyllabusView && !isPyqView && !isMockView && !isResourcesView
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-[#A7AFBD] hover:bg-slate-100 dark:hover:bg-[#1E222B]'
-              }`}
-            >
-              Overview &amp; Resources
-            </Link>
-
-            <Link
-              to={`/courses/${activeSlug}/subjects`}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+          <div className="mt-6 pt-6 border-t border-slate-100 dark:border-[#252932] flex flex-wrap items-center justify-between gap-3">
+            <SlidingTabs
+              ariaLabel="Course sections"
+              activeId={
                 isSyllabusView
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-[#A7AFBD] hover:bg-slate-100 dark:hover:bg-[#1E222B]'
-              }`}
-            >
-              Complete Syllabus &amp; Units
-            </Link>
-
-            <Link
-              to={`/courses/${activeSlug}/pyq`}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                isPyqView
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-[#A7AFBD] hover:bg-slate-100 dark:hover:bg-[#1E222B]'
-              }`}
-            >
-              Previous Year Questions (PYQs)
-            </Link>
-
-            <Link
-              to={`/courses/${activeSlug}/mock-tests`}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                isMockView
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-[#A7AFBD] hover:bg-slate-100 dark:hover:bg-[#1E222B]'
-              }`}
-            >
-              CBT Mock Tests
-            </Link>
+                  ? 'subjects'
+                  : isPyqView
+                  ? 'pyq'
+                  : isMockView
+                  ? 'mock-tests'
+                  : 'overview'
+              }
+              onChange={(tabId) => {
+                if (tabId === 'overview') navigate(`/courses/${activeSlug}`);
+                else navigate(`/courses/${activeSlug}/${tabId}`);
+              }}
+              items={[
+                { id: 'overview', label: 'Overview & Resources' },
+                { id: 'subjects', label: 'Complete Syllabus & Units' },
+                { id: 'pyq', label: 'Previous Year Questions (PYQs)' },
+                { id: 'mock-tests', label: 'CBT Mock Tests' },
+              ]}
+            />
 
             <Link
               to={`/courses/${activeSlug}/lectures`}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-brand-red bg-red-50/70 dark:bg-brand-red/10 hover:bg-red-100/70 transition-colors flex items-center gap-1.5"
+              className="btn-interactive px-3.5 py-2 rounded-xl text-xs font-bold text-brand-red bg-red-50/70 dark:bg-brand-red/10 hover:bg-red-100/70 flex items-center gap-1.5"
             >
               <PlayCircle className="w-3.5 h-3.5" />
               <span>Lectures &amp; Ladder</span>
@@ -502,13 +487,23 @@ export const CourseHubPage: React.FC = () => {
                     </div>
                   )}
 
-                  <Link
-                    to={`/courses/${activeSlug}/resources?subjectId=${sub.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:underline"
-                  >
-                    <span>View Study Materials</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      to={`/courses/${activeSlug}/resources?subjectId=${sub.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:underline"
+                    >
+                      <span>View Study Materials</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    <Link
+                      to={`/mock-test-generator?courseId=${encodeURIComponent(activeSlug)}&subjectId=${encodeURIComponent(sub.id)}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-brand-red"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-brand-red" />
+                      <span>Practice with AI</span>
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
@@ -687,9 +682,13 @@ export const CourseHubPage: React.FC = () => {
       {/* =====================================================================
           INTERACTIVE CBT MOCK TEST RUNNER MODAL
          ===================================================================== */}
-      {activeMockModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="max-w-3xl w-full max-h-[90vh] bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in-smooth">
+      <ModalContainer
+        isOpen={activeMockModal}
+        onClose={() => setActiveMockModal(false)}
+        ariaLabel={mockDataset.title}
+        maxWidthClass="max-w-3xl"
+      >
+        <div className="w-full max-h-[90vh] bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
             
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-200 dark:border-[#252932] flex items-center justify-between bg-slate-50 dark:bg-[#15171C]">
@@ -805,15 +804,14 @@ export const CourseHubPage: React.FC = () => {
                 <button
                   onClick={handleSubmitMockTest}
                   disabled={isSubmittingMock}
-                  className="px-6 py-2.5 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50"
+                  className="btn-interactive px-6 py-2.5 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-xs font-bold shadow-xs disabled:opacity-50"
                 >
                   {isSubmittingMock ? 'Recording Score...' : 'Submit Mock Test'}
                 </button>
               </div>
             )}
           </div>
-        </div>
-      )}
+      </ModalContainer>
     </div>
   );
 };

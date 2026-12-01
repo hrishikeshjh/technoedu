@@ -26,6 +26,8 @@ import { BlogCard } from '../components/blog/BlogCard';
 import { AuthorCard } from '../components/blog/AuthorCard';
 import { Breadcrumb } from '../components/common/Breadcrumb';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import { ArticleDetailSkeleton } from '../components/common/PageSkeletons';
+import { ProgressiveImage } from '../components/common/ProgressiveImage';
 
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -55,14 +57,7 @@ export const BlogDetailPage: React.FC = () => {
 
   if (!post) {
     if (isInitialSyncing) {
-      return (
-        <div className="max-w-4xl mx-auto px-4 py-32 text-center">
-          <div className="w-10 h-10 rounded-full border-2 border-brand-red border-t-transparent animate-spin mx-auto mb-4" />
-          <p className="text-slate-500 dark:text-[#A7AFBD] text-xs font-semibold">
-            Loading article from Knowledge Hub...
-          </p>
-        </div>
-      );
+      return <ArticleDetailSkeleton />;
     }
 
     return (
@@ -221,14 +216,12 @@ export const BlogDetailPage: React.FC = () => {
         {/* 3. Hero Cover Image */}
         <div className="max-w-4xl mx-auto my-8">
           <div className="relative aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#252932] shadow-sm bg-slate-100 dark:bg-[#111318]">
-            <img
+            <ProgressiveImage
               src={post.image || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80'}
+              fallbackSrc="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80"
               alt={post.title}
+              wrapperClassName="w-full h-full"
               className="w-full h-full object-cover"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80';
-              }}
             />
           </div>
         </div>

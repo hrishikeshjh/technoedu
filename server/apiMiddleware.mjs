@@ -20,6 +20,7 @@ import {
   isEmailProviderConfigured,
 } from './env.mjs';
 import { getLocalPosts, addOrUpdatePost, removePost } from '../scripts/blogSyncServer.mjs';
+import { handleRagRoutes } from './rag/routes.mjs';
 
 function sendJson(res, statusCode, data) {
   res.statusCode = statusCode;
@@ -1567,6 +1568,23 @@ export function createApiRequestHandler() {
             );
 
             return sendJson(res, 201, { success: true, id, message: 'Resource created with strict course association.' });
+          }
+
+          // ───────────────────────────────────────────────────────────────────
+          // 11. Local RAG Infrastructure: /api/rag/*
+          // ───────────────────────────────────────────────────────────────────
+          if (pathname.startsWith('/api/rag')) {
+            const handled = await handleRagRoutes({
+              req,
+              res,
+              pathname,
+              urlObj,
+              db,
+              sendJson,
+              parseJsonBody,
+              requireAuth,
+            });
+            if (handled) return;
           }
 
           // Unmatched /api/* route

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Calendar, ArrowRight, BookOpen, GraduationCap, Compass, Briefcase } from 'lucide-react';
 import { BlogPost, BlogAudience } from '../../types/blog';
+import { ProgressiveImage } from '../common/ProgressiveImage';
 
 interface BlogCardProps {
   post: BlogPost;
@@ -45,19 +46,17 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   if (variant === 'featured-large') {
     return (
       <article
-        className={`group relative bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-red/40 dark:hover:border-brand-red/40 transition-all duration-300 flex flex-col lg:flex-row ${className}`}
+        className={`card-interactive group relative bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card flex flex-col lg:flex-row ${className}`}
       >
         {/* Image Column */}
         <div className="lg:w-1/2 relative overflow-hidden bg-slate-100 dark:bg-[#15171C] aspect-[16/10] lg:aspect-auto">
-          <img
+          <ProgressiveImage
             src={post.image || DEFAULT_FALLBACK_IMAGE}
+            fallbackSrc={DEFAULT_FALLBACK_IMAGE}
             alt={post.title}
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+            wrapperClassName="w-full h-full"
+            className="w-full h-full object-cover group-hover:scale-[1.03]"
             loading="lazy"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-            }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:hidden" />
           <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-2 z-10">
@@ -212,18 +211,16 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   if (variant === 'compact') {
     return (
       <article
-        className={`group bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-red/40 dark:hover:border-brand-red/40 transition-all duration-300 flex flex-col justify-between h-full ${className}`}
+        className={`card-interactive group bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card flex flex-col justify-between h-full ${className}`}
       >
         <div className="relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-[#15171C]">
-          <img
+          <ProgressiveImage
             src={post.image || DEFAULT_FALLBACK_IMAGE}
+            fallbackSrc={DEFAULT_FALLBACK_IMAGE}
             alt={post.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            wrapperClassName="w-full h-full"
+            className="w-full h-full object-cover group-hover:scale-105"
             loading="lazy"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-            }}
           />
           <div className="absolute top-2.5 left-2.5">
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/95 dark:bg-[#08090B]/90 backdrop-blur text-brand-darkred dark:text-red-400 shadow-xs border border-slate-200/50 dark:border-white/10">
@@ -280,19 +277,17 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   // 4. Default Standard Grid Card
   return (
     <article
-      className={`group bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-red/40 dark:hover:border-brand-red/40 transition-all duration-300 flex flex-col justify-between h-full ${className}`}
+      className={`card-interactive group bg-white dark:bg-[#111318] rounded-2xl border border-slate-200 dark:border-[#252932] overflow-hidden shadow-card flex flex-col justify-between h-full ${className}`}
     >
       {/* Cover Image */}
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-[#15171C]">
-        <img
+        <ProgressiveImage
           src={post.image || DEFAULT_FALLBACK_IMAGE}
+          fallbackSrc={DEFAULT_FALLBACK_IMAGE}
           alt={post.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          wrapperClassName="w-full h-full"
+          className="w-full h-full object-cover group-hover:scale-105"
           loading="lazy"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-          }}
         />
         <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10 flex-wrap">
           <button

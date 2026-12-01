@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { COURSE_CONFIGS } from '../lib/personalization/courseConfig';
 import { CourseSwitcher } from '../components/common/CourseSwitcher';
 import { Breadcrumb } from '../components/common/Breadcrumb';
+import { DashboardSkeleton } from '../components/common/PageSkeletons';
 import {
   BookOpen,
   Award,
@@ -22,11 +23,7 @@ export const MyLearningPage: React.FC = () => {
   const { user, activeCourseId, enrollments, switchActiveCourse, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#08090B] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-brand-red border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!isAuthenticated || !user) {

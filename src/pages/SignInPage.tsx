@@ -21,6 +21,7 @@ import { useAuth, EmailNotVerifiedError } from '../context/AuthContext';
 import { resolveGoogleClientId, requestGoogleAccessToken } from '../lib/googleAuth';
 import { getApiUrl, parseJsonResponse } from '../lib/apiClient';
 import { getSafeRedirectPath } from '../lib/authRedirect';
+import { ModalContainer } from '../components/common/InteractiveUI';
 
 interface AuthFormData {
   name?: string;
@@ -970,14 +971,13 @@ export const SignInPage: React.FC = () => {
       </footer>
 
       {/* Forgot Password Modal */}
-      {isForgotModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm animate-fade-in"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="forgot-password-title"
-        >
-          <div className="w-full max-w-md bg-white dark:bg-[#121419] border border-slate-200 dark:border-[#272B35] rounded-3xl shadow-2xl overflow-hidden p-6">
+      <ModalContainer
+        isOpen={isForgotModalOpen}
+        onClose={() => setIsForgotModalOpen(false)}
+        ariaLabelledBy="forgot-password-title"
+        maxWidthClass="max-w-md"
+      >
+        <div className="w-full bg-white dark:bg-[#121419] border border-slate-200 dark:border-[#272B35] rounded-3xl shadow-2xl overflow-hidden p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 id="forgot-password-title" className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1040,7 +1040,7 @@ export const SignInPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="w-full h-11 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="btn-interactive w-full h-11 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {forgotLoading ? (
                     <>
@@ -1054,8 +1054,7 @@ export const SignInPage: React.FC = () => {
               </form>
             )}
           </div>
-        </div>
-      )}
+      </ModalContainer>
     </div>
   );
 };

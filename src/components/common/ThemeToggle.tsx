@@ -82,7 +82,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showDr
 
       {/* Dropdown Menu for Light / Dark / System */}
       {showDropdown && menuOpen && (
-        <div className="absolute right-0 mt-2 w-36 py-1 bg-white dark:bg-[#111318] rounded-xl shadow-xl border border-slate-200 dark:border-[#252932] z-50 animate-fade-in-smooth text-xs">
+        <div className="dropdown-panel absolute right-0 mt-2 w-36 py-1 bg-white dark:bg-[#111318] rounded-xl shadow-xl border border-slate-200 dark:border-[#252932] z-50 text-xs">
           <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-[#252932]/70">
             Theme Mode
           </div>

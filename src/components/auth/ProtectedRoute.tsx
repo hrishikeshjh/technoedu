@@ -1,8 +1,14 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { buildLoginRedirectUrl } from '../../lib/authRedirect';
+import {
+  CourseHubSkeleton,
+  DashboardSkeleton,
+  DirectoryGridSkeleton,
+  ExamDetailSkeleton,
+  GenericPageSkeleton,
+} from '../common/PageSkeletons';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -19,14 +25,20 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3 bg-white dark:bg-[#08090B]">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-red" />
-        <p className="text-xs font-medium text-slate-500 dark:text-[#A7AFBD]">
-          Verifying your session...
-        </p>
-      </div>
-    );
+    const p = location.pathname;
+    if (p.startsWith('/dashboard') || p.startsWith('/planner') || p.startsWith('/my-learning')) {
+      return <DashboardSkeleton />;
+    }
+    if (p.startsWith('/courses')) {
+      return <CourseHubSkeleton />;
+    }
+    if (p.startsWith('/exams/') && p !== '/exams') {
+      return <ExamDetailSkeleton />;
+    }
+    if (p === '/exams' || p === '/library' || p === '/study-materials' || p === '/platforms' || p === '/directory') {
+      return <DirectoryGridSkeleton />;
+    }
+    return <GenericPageSkeleton />;
   }
 
   if (!isAuthenticated || !user) {

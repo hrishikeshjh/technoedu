@@ -16,10 +16,10 @@ export const FinalCTA: React.FC = () => (
 
         <Link
           to="/signup"
-          className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold rounded-full shadow-red-glow hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#08090B]"
+          className="group btn-interactive inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold rounded-full shadow-red-glow hover:-translate-y-0.5"
         >
           <span>Get Started</span>
-          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" aria-hidden="true" />
         </Link>
       </ScrollReveal>
     </div>

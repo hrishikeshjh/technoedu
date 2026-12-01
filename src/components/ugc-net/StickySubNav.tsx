@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { 
   BookOpen, 
   Layers, 
@@ -8,6 +8,7 @@ import {
   Sparkles, 
   Award 
 } from 'lucide-react';
+import { useReducedMotion, useThrottledScroll } from '../../hooks/useMotion';
 
 interface NavItem {
   id: string;
@@ -28,26 +29,19 @@ const navItems: NavItem[] = [
 
 export const StickySubNav: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('blueprint');
+  const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = navItems.length - 1; i >= 0; i--) {
-        const item = navItems[i];
-        const element = document.getElementById(item.id);
-        if (element) {
-          const top = element.offsetTop;
-          if (scrollPosition >= top) {
-            setActiveSection(item.id);
-            break;
-          }
-        }
+  useThrottledScroll((scrollY) => {
+    const scrollPosition = scrollY + 120;
+    for (let i = navItems.length - 1; i >= 0; i--) {
+      const item = navItems[i];
+      const element = document.getElementById(item.id);
+      if (element && scrollPosition >= element.offsetTop) {
+        setActiveSection(item.id);
+        break;
       }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    }
+  }, 16);
 
   const scrollToSection = (id: string) => {
     setActiveSection(id);
@@ -55,7 +49,7 @@ export const StickySubNav: React.FC = () => {
     if (element) {
       const yOffset = -72;
       const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 

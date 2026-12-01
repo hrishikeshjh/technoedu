@@ -392,8 +392,8 @@ export const OnboardingPage: React.FC = () => {
       {/* Interactive Progress Bar & Stepper */}
       <div className="w-full bg-slate-200/60 dark:bg-[#181B22] h-1.5 overflow-hidden">
         <div
-          className="bg-gradient-to-r from-brand-red to-rose-500 h-full transition-all duration-500 ease-out"
-          style={{ width: `${(currentStep / 5) * 100}%` }}
+          className="bg-gradient-to-r from-brand-red to-rose-500 h-full w-full origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{ transform: `scaleX(${currentStep / 5})` }}
         />
       </div>
 
@@ -457,7 +457,7 @@ export const OnboardingPage: React.FC = () => {
             STEP 1: Student Profile
            ───────────────────────────────────────────────────────────────── */}
         {currentStep === 1 && (
-          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm animate-fade-in-smooth">
+          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-brand-red text-xs font-bold mb-4">
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Step 1 of 5 • Student Profile</span>
@@ -590,7 +590,7 @@ export const OnboardingPage: React.FC = () => {
             STEP 2: Primary Goal Selection
            ───────────────────────────────────────────────────────────────── */}
         {currentStep === 2 && (
-          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm animate-fade-in-smooth">
+          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-brand-red text-xs font-bold mb-4">
               <Compass className="w-3.5 h-3.5" />
               <span>Step 2 of 5 • Primary Learning Goal</span>
@@ -694,7 +694,7 @@ export const OnboardingPage: React.FC = () => {
             STEP 3: Subject & Unit Selection (Dynamically based on Step 2)
            ───────────────────────────────────────────────────────────────── */}
         {currentStep === 3 && (
-          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm animate-fade-in-smooth">
+          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-brand-red text-xs font-bold mb-4">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Step 3 of 5 • Syllabus Focus</span>
@@ -781,7 +781,7 @@ export const OnboardingPage: React.FC = () => {
             STEP 4: Learning Preferences & Schedule
            ───────────────────────────────────────────────────────────────── */}
         {currentStep === 4 && (
-          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm animate-fade-in-smooth">
+          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-brand-red text-xs font-bold mb-4">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Step 4 of 5 • Learning Preferences</span>
@@ -898,7 +898,7 @@ export const OnboardingPage: React.FC = () => {
             STEP 5: Confirmation & Final Review
            ───────────────────────────────────────────────────────────────── */}
         {currentStep === 5 && (
-          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm animate-fade-in-smooth">
+          <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-3xl p-6 sm:p-10 shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-4">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Step 5 of 5 • Final Review</span>

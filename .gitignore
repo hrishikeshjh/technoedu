@@ -29,8 +29,9 @@ __MACOSX/
 .env.*
 !.env.example
 
-# Local SQLite databases
+# Local SQLite databases & vector store indices
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+data/vectorstore/
 !data/.gitkeep

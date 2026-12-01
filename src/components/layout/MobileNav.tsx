@@ -30,9 +30,9 @@ export const MobileNav: React.FC = () => {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] transition-all no-min-touch ${
+                `tap-feedback flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] transition-[transform,color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] no-min-touch ${
                   isActive
-                    ? 'text-brand-red font-bold bg-red-50/80 dark:bg-red-950/40 dark:text-red-400 scale-105'
+                    ? 'text-brand-red font-bold bg-red-50/80 dark:bg-red-950/40 dark:text-red-400 scale-[1.03]'
                     : 'text-slate-500 dark:text-[#A7AFBD] hover:text-slate-900 dark:hover:text-[#F8FAFC] font-medium'
                 }`
               }

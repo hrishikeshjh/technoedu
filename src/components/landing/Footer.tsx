@@ -31,8 +31,8 @@ export const Footer: React.FC = () => {
           <nav aria-label="Footer navigation" className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F8FAFC]">Platform</h3>
             <ul className="space-y-2">
-              <li><Link to="/about" className="text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red transition-colors">About</Link></li>
-              <li><Link to="/contact" className="text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red transition-colors">Contact</Link></li>
+              <li><Link to="/about" className="link-underline inline-block text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red">About</Link></li>
+              <li><Link to="/contact" className="link-underline inline-block text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red">Contact</Link></li>
             </ul>
           </nav>
 
@@ -40,9 +40,9 @@ export const Footer: React.FC = () => {
           <nav aria-label="Legal links" className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F8FAFC]">Legal</h3>
             <ul className="space-y-2">
-              <li><Link to="/privacy" className="text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red transition-colors">Terms of Service</Link></li>
-              <li><Link to="/cookies" className="text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red transition-colors">Cookie Policy</Link></li>
+              <li><Link to="/privacy" className="link-underline inline-block text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="link-underline inline-block text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red">Terms of Service</Link></li>
+              <li><Link to="/cookies" className="link-underline inline-block text-sm text-slate-600 dark:text-[#A7AFBD] hover:text-brand-red">Cookie Policy</Link></li>
             </ul>
           </nav>
         </div>

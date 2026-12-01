@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '../../hooks/useMotion';
 
 export interface AnimatedCounterProps {
   end: number;
@@ -23,16 +24,23 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   className = '',
   triggerOnce = true,
 }) => {
-  const [value, setValue] = useState<number>(start);
+  const prefersReducedMotion = useReducedMotion();
+  const [value, setValue] = useState<number>(prefersReducedMotion ? end : start);
   const elementRef = useRef<HTMLSpanElement>(null);
   const hasAnimatedRef = useRef<boolean>(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setValue(end);
+      return;
+    }
+
     const element = elementRef.current;
     if (!element) return;
 
     let animFrame: number;
     let delayTimeout: ReturnType<typeof setTimeout> | null = null;
+    let fallbackTimeout: ReturnType<typeof setTimeout> | null = null;
     let startTime: number | null = null;
 
     const runCountAnimation = () => {
@@ -71,7 +79,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
         };
         window.addEventListener('technoedu:ready', handleReady);
         // Fallback safety timeout so stats never remain stuck at 0
-        setTimeout(() => {
+        fallbackTimeout = setTimeout(() => {
           if (!isTriggered) {
             handleReady();
           }
@@ -118,9 +126,10 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
       observer.disconnect();
       window.removeEventListener('technoedu:ready', onReadyDirect);
       if (delayTimeout) clearTimeout(delayTimeout);
+      if (fallbackTimeout) clearTimeout(fallbackTimeout);
       if (animFrame) cancelAnimationFrame(animFrame);
     };
-  }, [end, start, duration, delay, triggerOnce]);
+  }, [end, start, duration, delay, triggerOnce, prefersReducedMotion]);
 
   const formattedValue = decimals > 0 
     ? value.toFixed(decimals) 

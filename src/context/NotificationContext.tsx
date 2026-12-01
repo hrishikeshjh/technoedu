@@ -35,10 +35,15 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     <NotificationContext.Provider value={{ toasts, showToast, removeToast }}>
       {children}
       {/* Global Toast Container */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+      >
         {toasts.map(toast => (
           <div
             key={toast.id}
+            role="status"
             className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-xl animate-fade-in text-sm ${
               toast.type === 'success'
                 ? 'bg-white dark:bg-[#111318] border-emerald-200 dark:border-emerald-900/50 text-slate-800 dark:text-[#F8FAFC]'

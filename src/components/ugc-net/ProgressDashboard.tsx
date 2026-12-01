@@ -103,7 +103,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                   cx="50"
                   cy="50"
                   r={radius}
-                  className="stroke-brand-red transition-all duration-700 ease-out"
+                  className="stroke-brand-red transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
                   strokeWidth="8"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
@@ -167,8 +167,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               {/* Progress bar */}
               <div className="w-full h-2 bg-slate-100 dark:bg-[#1F232B] rounded-full overflow-hidden mt-4">
                 <div
-                  className="h-full bg-blue-500 transition-all duration-500"
-                  style={{ width: `${paper1Pct}%` }}
+                  className="h-full w-full bg-blue-500 origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ transform: `scaleX(${paper1Pct / 100})` }}
                 />
               </div>
             </div>
@@ -194,8 +194,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               {/* Progress bar */}
               <div className="w-full h-2 bg-slate-100 dark:bg-[#1F232B] rounded-full overflow-hidden mt-4">
                 <div
-                  className="h-full bg-brand-red transition-all duration-500"
-                  style={{ width: `${paper2Pct}%` }}
+                  className="h-full w-full bg-brand-red origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ transform: `scaleX(${paper2Pct / 100})` }}
                 />
               </div>
             </div>
@@ -221,8 +221,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               {/* Progress bar */}
               <div className="w-full h-2 bg-slate-100 dark:bg-[#1F232B] rounded-full overflow-hidden mt-4">
                 <div
-                  className="h-full bg-emerald-500 transition-all duration-500"
-                  style={{ width: `${roadmapPct}%` }}
+                  className="h-full w-full bg-emerald-500 origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ transform: `scaleX(${roadmapPct / 100})` }}
                 />
               </div>
             </div>
@@ -248,8 +248,8 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               {/* Progress bar */}
               <div className="w-full h-2 bg-slate-100 dark:bg-[#1F232B] rounded-full overflow-hidden mt-4">
                 <div
-                  className="h-full bg-purple-500 transition-all duration-500"
-                  style={{ width: `${mocksPct}%` }}
+                  className="h-full w-full bg-purple-500 origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ transform: `scaleX(${mocksPct / 100})` }}
                 />
               </div>
             </div>

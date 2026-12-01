@@ -273,6 +273,187 @@ export function initDatabase(db) {
     CREATE INDEX IF NOT EXISTS idx_pr_token ON password_resets(token_hash);
   `);
 
+  // 15. RAG Vector Chunks (Metadata + optional Float32Array embedding fallback)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_chunks (
+      id TEXT PRIMARY KEY,
+      content TEXT NOT NULL,
+      embedding_id INTEGER NOT NULL,
+      embedding BLOB,
+      source TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      subject_id TEXT,
+      topic_id TEXT,
+      chapter TEXT,
+      difficulty TEXT,
+      tags TEXT DEFAULT '[]',
+      url TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_course ON rag_chunks(course_id);
+    CREATE INDEX IF NOT EXISTS idx_rag_subject ON rag_chunks(subject_id);
+    CREATE INDEX IF NOT EXISTS idx_rag_topic ON rag_chunks(topic_id);
+    CREATE INDEX IF NOT EXISTS idx_rag_embedding_id ON rag_chunks(embedding_id);
+  `);
+
+  // 16. RAG Ingestion Log
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_ingestion_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source TEXT NOT NULL,
+      documents_processed INTEGER DEFAULT 0,
+      chunks_created INTEGER DEFAULT 0,
+      status TEXT NOT NULL,
+      error_message TEXT,
+      started_at TEXT NOT NULL,
+      completed_at TEXT
+    );
+  `);
+
+  // 17. RAG BM25 FTS5 Virtual Table + Sync Triggers
+  db.exec(`
+    CREATE VIRTUAL TABLE IF NOT EXISTS rag_chunks_fts USING fts5(
+      content,
+      chunk_id UNINDEXED,
+      course_id UNINDEXED,
+      subject_id UNINDEXED,
+      topic_id UNINDEXED
+    );
+
+    CREATE TRIGGER IF NOT EXISTS rag_chunks_ai AFTER INSERT ON rag_chunks BEGIN
+      INSERT INTO rag_chunks_fts(content, chunk_id, course_id, subject_id, topic_id)
+      VALUES (new.content, new.id, new.course_id, new.subject_id, new.topic_id);
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS rag_chunks_ad AFTER DELETE ON rag_chunks BEGIN
+      DELETE FROM rag_chunks_fts WHERE chunk_id = old.id;
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS rag_chunks_au AFTER UPDATE ON rag_chunks BEGIN
+      DELETE FROM rag_chunks_fts WHERE chunk_id = old.id;
+      INSERT INTO rag_chunks_fts(content, chunk_id, course_id, subject_id, topic_id)
+      VALUES (new.content, new.id, new.course_id, new.subject_id, new.topic_id);
+    END;
+  `);
+
+  // Backfill any pre-existing rag_chunks rows into FTS5 index (O(N))
+  const chunksCount = db.prepare('SELECT COUNT(*) as cnt FROM rag_chunks').get()?.cnt ?? 0;
+  const ftsCount = db.prepare('SELECT COUNT(*) as cnt FROM rag_chunks_fts').get()?.cnt ?? 0;
+  if (chunksCount > 0 && ftsCount === 0) {
+    db.exec(`
+      INSERT INTO rag_chunks_fts(content, chunk_id, course_id, subject_id, topic_id)
+      SELECT content, id, course_id, subject_id, topic_id FROM rag_chunks;
+    `);
+  } else if (chunksCount > ftsCount) {
+    const existingFtsIds = new Set(
+      db.prepare('SELECT chunk_id FROM rag_chunks_fts').all().map((r) => r.chunk_id)
+    );
+    const missingChunks = db
+      .prepare('SELECT id, content, course_id, subject_id, topic_id FROM rag_chunks')
+      .all()
+      .filter((r) => !existingFtsIds.has(r.id));
+    if (missingChunks.length > 0) {
+      const insertFts = db.prepare(
+        'INSERT INTO rag_chunks_fts(content, chunk_id, course_id, subject_id, topic_id) VALUES (?, ?, ?, ?, ?)'
+      );
+      db.exec('BEGIN');
+      try {
+        for (const r of missingChunks) {
+          insertFts.run(r.content, r.id, r.course_id, r.subject_id, r.topic_id);
+        }
+        db.exec('COMMIT');
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
+    }
+  }
+
+  // 18. RAG Embedding Cache
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_embedding_cache (
+      hash TEXT PRIMARY KEY,
+      embedding BLOB NOT NULL,
+      model TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_emb_cache_model ON rag_embedding_cache(model);
+  `);
+
+  // 19. RAG Metrics
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_metrics (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      endpoint TEXT NOT NULL,
+      latency_ms INTEGER NOT NULL,
+      tokens_input INTEGER,
+      tokens_output INTEGER,
+      cache_hit BOOLEAN,
+      error TEXT,
+      metadata TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_metrics_endpoint ON rag_metrics(endpoint);
+    CREATE INDEX IF NOT EXISTS idx_rag_metrics_created ON rag_metrics(created_at);
+  `);
+
+  // 20. RAG Quality Feedback
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      question_id TEXT NOT NULL,
+      test_id TEXT,
+      user_id TEXT,
+      rating INTEGER,
+      thumbs TEXT,
+      issue_type TEXT,
+      citation_accurate BOOLEAN,
+      difficulty_accurate BOOLEAN,
+      comment TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_feedback_qid ON rag_feedback(question_id);
+  `);
+
+  // 21. RAG Generated Mock Tests
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_mock_tests (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      questions_json TEXT NOT NULL,
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      duration_minutes INTEGER DEFAULT 90,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_tests_user ON rag_mock_tests(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_rag_tests_course ON rag_mock_tests(course_id);
+  `);
+
+  // 22. RAG Mock Test Results
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS rag_mock_results (
+      id TEXT PRIMARY KEY,
+      test_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      course_id TEXT NOT NULL,
+      score REAL NOT NULL,
+      total_questions INTEGER NOT NULL,
+      correct_count INTEGER NOT NULL,
+      time_spent INTEGER DEFAULT 0,
+      answers_json TEXT NOT NULL DEFAULT '{}',
+      results_json TEXT NOT NULL,
+      submitted_at TEXT NOT NULL,
+      FOREIGN KEY (test_id) REFERENCES rag_mock_tests(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_rag_results_test ON rag_mock_results(test_id, submitted_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_rag_results_user ON rag_mock_results(user_id, submitted_at DESC);
+  `);
+
   seedInitialData(db);
 }
 

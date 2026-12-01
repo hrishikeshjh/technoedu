@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronUp,
   CheckCircle,
+  Sparkles,
 } from 'lucide-react';
 import { studyMaterials, materialCategories } from '../data/studyMaterialData';
 import { examsData } from '../data/examsData';
@@ -27,6 +28,7 @@ import { AnimatedCounter } from '../components/common/AnimatedCounter';
 import subjectPdfDirectory from '../data/subjectPdfDirectory.json';
 import { ScrollReveal } from '../components/common/ScrollReveal';
 import { Breadcrumb } from '../components/common/Breadcrumb';
+import { ModalContainer } from '../components/common/InteractiveUI';
 import { useAuth } from '../context/AuthContext';
 import { COURSE_CONFIGS } from '../lib/personalization/courseConfig';
 
@@ -381,6 +383,14 @@ export const StudyMaterialPage: React.FC = () => {
                           <BookOpen className="w-3 h-3" />
                           <span>{item.chapterPdfUrls && item.chapterPdfUrls.length > 0 ? `View All ${item.chapterPdfUrls.length} Chapters` : 'Details & Topics'}</span>
                         </button>
+
+                        <Link
+                          to={`/mock-test-generator?${activeCourseId ? `courseId=${encodeURIComponent(activeCourseId)}&` : ''}topic=${encodeURIComponent(item.title)}`}
+                          className="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-50/80 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50 text-brand-red dark:text-red-300 text-xs font-semibold border border-red-200/70 dark:border-red-900/40 transition-all"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>Generate Questions from This Topic</span>
+                        </Link>
                       </div>
                     );
                   })()}
@@ -393,9 +403,14 @@ export const StudyMaterialPage: React.FC = () => {
         )}
 
         {/* Detail Modal */}
-        {selectedItem && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+        <ModalContainer
+          isOpen={Boolean(selectedItem)}
+          onClose={() => setSelectedItem(null)}
+          ariaLabel={selectedItem?.title || 'Study Material Details'}
+          maxWidthClass="max-w-2xl"
+        >
+          {selectedItem && (
+            <div className="bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] rounded-2xl w-full p-6 max-h-[90vh] overflow-y-auto overscroll-contain shadow-2xl">
 
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
@@ -529,11 +544,19 @@ export const StudyMaterialPage: React.FC = () => {
                   >
                     Close
                   </button>
+                  <Link
+                    to={`/mock-test-generator?${activeCourseId ? `courseId=${encodeURIComponent(activeCourseId)}&` : ''}topic=${encodeURIComponent(selectedItem.title)}`}
+                    onClick={() => setSelectedItem(null)}
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-brand-red" />
+                    <span>Generate Questions from This Topic</span>
+                  </Link>
                   <a
                     href={selectedItem.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-brand-red hover:bg-brand-darkred text-white text-xs font-semibold transition-all"
+                    className="btn-interactive flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-brand-red hover:bg-brand-darkred text-white text-xs font-semibold"
                   >
                     <span>Open Resource</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -542,8 +565,8 @@ export const StudyMaterialPage: React.FC = () => {
               </div>
 
             </div>
-          </div>
-        )}
+          )}
+        </ModalContainer>
 
       </div>
     </div>

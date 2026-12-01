@@ -41,8 +41,15 @@ export const CourseSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fals
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   if (!user || !user.learningProfile?.onboardingCompleted) {
@@ -73,7 +80,9 @@ export const CourseSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fals
       <button
         onClick={() => setIsOpen(!isOpen)}
         disabled={isSwitching}
-        className={`flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#252932] bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-[#15171C] text-slate-800 dark:text-[#F8FAFC] transition-all shadow-xs ${
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        className={`btn-press flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#252932] bg-white dark:bg-[#111318] hover:bg-slate-50 dark:hover:bg-[#15171C] text-slate-800 dark:text-[#F8FAFC] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/35 ${
           compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs font-semibold'
         }`}
         title="Switch Active Examination Course"
@@ -84,11 +93,11 @@ export const CourseSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fals
         <span className="font-bold tracking-tight truncate max-w-[130px] sm:max-w-[160px]">
           {currentCourseConfig?.shortCode || currentCourseConfig?.name || 'Selected Course'}
         </span>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#111318] rounded-2xl shadow-xl border border-slate-200/90 dark:border-[#252932] overflow-hidden z-50 animate-fade-in-smooth">
+        <div role="menu" className="dropdown-panel-left absolute top-full left-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#111318] rounded-2xl shadow-xl border border-slate-200/90 dark:border-[#252932] overflow-hidden z-50 overscroll-contain">
           <div className="px-4 py-3 bg-slate-50 dark:bg-[#15171C] border-b border-slate-100 dark:border-[#252932]">
             <p className="text-[11px] font-bold text-slate-400 dark:text-[#7F8795] uppercase tracking-wider">
               Enrolled Examinations

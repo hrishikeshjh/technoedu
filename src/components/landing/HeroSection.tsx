@@ -1,18 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { ScrollReveal } from '../../components/common/ScrollReveal';
 import { MascotIllustration } from './MascotIllustration';
+import { useReducedMotion, useThrottledScroll } from '../../hooks/useMotion';
 
 export const HeroSection: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const [parallaxY, setParallaxY] = useState(0);
+
+  useThrottledScroll((scrollY) => {
+    if (prefersReducedMotion || scrollY > 700) return;
+    setParallaxY(Math.round(scrollY * 0.14));
+  }, 16);
+
   return (
     <section
       className="relative overflow-hidden border-b border-slate-100 dark:border-[#1E222A]"
       aria-labelledby="hero-heading"
     >
-      {/* Background decorative element */}
+      {/* Background decorative element with subtle GPU parallax */}
       <div
-        className="pointer-events-none absolute -top-40 right-0 w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-brand-red/8 via-rose-200/8 to-transparent dark:from-brand-red/12 dark:via-rose-950/12 blur-3xl"
+        className="pointer-events-none absolute -top-40 right-0 w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-brand-red/8 via-rose-200/8 to-transparent dark:from-brand-red/12 dark:via-rose-950/12 blur-3xl will-change-transform"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { transform: `translate3d(0, ${parallaxY}px, 0)` }
+        }
         aria-hidden="true"
       />
 
@@ -43,15 +57,15 @@ export const HeroSection: React.FC = () => {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                 <Link
                   to="/signup"
-                  className="relative inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold rounded-full shadow-red-glow hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#08090B]"
+                  className="group btn-interactive relative inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-brand-red hover:bg-brand-darkred text-white text-sm font-bold rounded-full shadow-red-glow hover:-translate-y-0.5"
                 >
                   <span>Get Started</span>
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <ArrowRight className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
 
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center px-8 py-4 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] text-slate-800 dark:text-slate-200 text-sm font-semibold rounded-full hover:bg-slate-50 dark:hover:bg-[#1A1D23] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#08090B]"
+                  className="btn-interactive inline-flex items-center justify-center px-8 py-4 bg-white dark:bg-[#111318] border border-slate-200 dark:border-[#252932] text-slate-800 dark:text-slate-200 text-sm font-semibold rounded-full hover:bg-slate-50 dark:hover:bg-[#1A1D23] hover:border-brand-red/30"
                 >
                   Sign In
                 </Link>

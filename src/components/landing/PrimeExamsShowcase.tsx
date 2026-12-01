@@ -94,10 +94,10 @@ export const PrimeExamsShowcase: React.FC = () => {
             </div>
             <Link
               to="/exams"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:text-brand-darkred transition-colors shrink-0"
+              className="link-underline group inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:text-brand-darkred shrink-0"
             >
               <span>Explore All Exams</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
         </ScrollReveal>
@@ -112,7 +112,7 @@ export const PrimeExamsShowcase: React.FC = () => {
                   to={exam.to}
                   onMouseEnter={() => setActiveId(exam.id)}
                   onFocus={() => setActiveId(exam.id)}
-                  className={`group flex flex-col items-center justify-center text-center px-3 py-5 rounded-2xl border transition-all duration-200 ${
+                  className={`card-interactive group flex flex-col items-center justify-center text-center px-3 py-5 rounded-2xl border ${
                     isActive
                       ? 'border-brand-red/70 bg-red-50/60 dark:bg-brand-red/10 shadow-[0_8px_24px_-8px_rgba(220,38,38,0.2)]'
                       : 'border-slate-200/80 dark:border-[#252932] bg-slate-50/50 dark:bg-[#111318] hover:border-brand-red/50 hover:bg-red-50/30 dark:hover:bg-brand-red/5'

@@ -127,8 +127,8 @@ export const InitialLoadingScreen: React.FC<InitialLoadingScreenProps> = ({
 
           <div className="w-full h-1.5 bg-slate-100 dark:bg-[#252932] rounded-full overflow-hidden p-[1px]">
             <div
-              className="h-full bg-brand-red rounded-full transition-all duration-75 ease-out"
-              style={{ width: `${progress}%` }}
+              className="h-full w-full bg-brand-red rounded-full origin-left transition-transform duration-75 ease-out will-change-transform"
+              style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
         </div>

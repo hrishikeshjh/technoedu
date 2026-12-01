@@ -57,14 +57,33 @@ export default {
         'soft-lg': '0 8px 32px -6px rgba(0, 0, 0, 0.10), 0 4px 12px -4px rgba(0, 0, 0, 0.06)',
         'red-glow': '0 8px 24px -6px rgba(220, 38, 38, 0.20)',
       },
+      borderRadius: {
+        'card': '18px',
+        'button': '999px',
+      },
+      transitionTimingFunction: {
+        'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
       animation: {
         'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'fade-in': 'fadeIn 0.25s ease-out',
+        'fade-in': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+        'fade-in-smooth': 'fadeInSmooth 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'modal-in': 'modalEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'dropdown-in': 'dropdownEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
       keyframes: {
         fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(4px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '0%': { opacity: '0', transform: 'translate3d(0, 6px, 0)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' },
+        },
+        modalEnter: {
+          '0%': { opacity: '0', transform: 'translate3d(0, 10px, 0) scale(0.96)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
+        },
+        dropdownEnter: {
+          '0%': { opacity: '0', transform: 'translate3d(0, -6px, 0) scale(0.96)' },
+          '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
         }
       }
     },
